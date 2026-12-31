@@ -20,7 +20,7 @@ La web se sirve desde la rama `gh-pages`. Para actualizarla, sube ahí el `index
 | --- | --- |
 | Bienvenida | Tres pasos: apodo, objetivo y tres hábitos. Se puede saltar y cambiar después. |
 | Hoy | Hábitos del día, racha, nivel, misión del día y acceso al temporizador 25/5. |
-| Progreso | Registro de actividad, gráfico de los últimos 7 días e insignias. |
+| Progreso | Gráfico de los últimos 7 días, calendario del mes (cada día es un candado lleno hasta donde llegaste; al tocarlo se ve lo que hiciste), registro de actividad e insignias. |
 | Coach | Chat con reglas locales sobre estudio, nervios, motivación, vida social, sueño y más. |
 | Perfil | Hábitos, objetivo, reto semanal en equipo, exportar, importar y reiniciar. |
 

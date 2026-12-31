@@ -86,7 +86,7 @@
    2. BASE
    ===================================================================== */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block: 24px var(--dock); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block: calc(env(safe-area-inset-top, 0px) + 24px) var(--dock); }
 body {
   margin: 0;
   min-height: 100dvh;
@@ -414,13 +414,38 @@ main { max-width: 620px; margin-inline: auto; }
 .tip { position: absolute; z-index: 3; top: 0; left: 0; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.35; color: var(--ink-2); background: rgb(24 24 28 / .92); border: 1px solid rgb(255 255 255 / .16); box-shadow: 0 14px 30px -14px #000; pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .15s; }
 .tip.on { opacity: 1; } .tip b { display: block; color: var(--ink); font-size: 16px; font-weight: 650; }
 .pgrid { display: grid; gap: 30px; } .pgrid > .block { margin-top: 0; }
+.progress h2:focus { outline: none; }
 .under { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0 16px; margin-top: 12px; } .under details[open] { flex-basis: 100%; } .under .tag { min-height: 44px; } .under .tag .i { width: 16px; height: 16px; stroke-width: 2.200; color: rgb(var(--ok)); }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / .08); }
 .trio dt { color: var(--ink-3); font-size: 14px; line-height: 1.3; } .trio dd { font-size: 21px; font-weight: 660; letter-spacing: -.022em; line-height: 1.2; }
 .trio div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; }
+/* Calendario. Los candados miden en em: basta con cambiar la letra de .cal */
+.month { display: flex; align-items: center; padding: 4px; border-radius: 999px; } .month b { min-width: 92px; font-size: 15px; font-weight: 600; text-align: center; }
+.month .btn-icon { transition: transform .5s var(--spring), color .2s, background-color .2s, opacity .2s; } .month [aria-disabled="true"] { opacity: .3; pointer-events: none; }
+.cal-box { position: relative; margin: -4px -8px 0; }
+.cal { table-layout: fixed; font-size: 13.5px; animation: turn .42s var(--ease); }
+@keyframes turn { from { opacity: 0; transform: translateX(calc(var(--turn) * 26px)); } }
+.cal th { height: 28px; font-size: 14px; text-align: center; }
+.day { display: grid; justify-items: center; align-content: end; gap: .44em; position: relative; width: 100%; height: 5em; padding-bottom: .46em; text-align: center; border-radius: 1.15em; color: var(--ink-2); transition: background-color .2s, scale .5s var(--spring); }
+.day b { font-weight: 560; line-height: 1; letter-spacing: -.01em; } .day.off { color: var(--ink-3); } .day.off b { font-weight: 450; }
+.day.now { background: rgb(255 255 255 / .09); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .32); } .day.now b { color: var(--ink); font-weight: 700; }
+button.day:active { scale: .9; transition-duration: .1s; } .day:focus-visible { outline-offset: -1px; }
+.mini { position: relative; width: 2.5em; height: 1.95em; border: 1px solid rgb(255 255 255 / .24); border-radius: .72em; background: rgb(0 0 0 / .34); box-shadow: inset 1.5px 1.5px 2px -1px rgb(255 255 255 / .42), inset -1.5px -1.5px 2px -1px rgb(255 255 255 / .2); }
+/* El arco: abierto enseña la pata corta, igual que el candado grande */
+.mini::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + .5px); width: 1.42em; height: .98em; margin-left: -.71em; border: .2em solid rgb(255 255 255 / .24); border-bottom: 0; border-radius: .74em .74em 0 0; clip-path: polygon(0 0, 100% 0, 100% 66%, 50% 66%, 50% 100%, 0 100%); }
+.off .mini { opacity: .42; } .act .mini { border-color: rgb(255 255 255 / .34); } .act .mini::before { border-color: rgb(255 255 255 / .4); }
+.shut .mini { border-color: rgb(255 255 255 / .5); box-shadow: 0 .4em 1.1em -.3em rgb(var(--ok) / .6); } .shut .mini::before { height: .86em; border-color: rgb(var(--ok)); clip-path: none; }
+.rest .mini { border-style: dashed; border-color: rgb(255 255 255 / .44); background: none; box-shadow: none; } .rest .mini::before { display: none; } .mini .i { position: absolute; inset: 0; margin: auto; width: 1.1em; height: 1.1em; }
+.mini i { position: absolute; inset: 0; border-radius: calc(.72em - 1px); clip-path: inset(calc(100% - var(--lv)) 0 0); background: linear-gradient(180deg, var(--go-hi), rgb(var(--go)) 24%, rgb(var(--go)) 70%, var(--go-lo) 135%) bottom / 100% var(--lv) no-repeat; animation: rise .7s var(--ease) calc(var(--n) * 13ms) backwards; transition: clip-path .8s var(--ease), background-size .8s var(--ease); }
+.shut .mini i { background: radial-gradient(circle at 50% 42%, var(--on) .2em, transparent .22em), linear-gradient(var(--on), var(--on)) 50% 66% / .14em .5em no-repeat, linear-gradient(180deg, var(--ok-hi), rgb(var(--ok)) 46%); }
+@keyframes rise { from { clip-path: inset(100% 0 0); } }
+@media (hover: hover) { button.day:hover { background: rgb(255 255 255 / .1); } }
+.day-sum { display: flex; align-items: center; gap: 20px; } .day-sum .lock { width: 104px; flex: none; } .big { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; } .day-sum .lead { margin-top: 4px; }
+
 details.data summary { cursor: pointer; color: var(--ink-2); font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; list-style: none; border-radius: 8px; }
 details.data summary::-webkit-details-marker { display: none; } details.data summary .i { width: 18px; height: 18px; transition: transform .3s var(--ease); } details.data[open] summary .i { transform: rotate(90deg); }
-table { width: 100%; border-collapse: collapse; font-size: 14px; } th { text-align: left; font-weight: 560; color: var(--ink-3); } th, td { padding: 8px 6px; border-bottom: 1px solid rgb(255 255 255 / .07); } td:not(:first-child), th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; } th { font-weight: 560; color: var(--ink-3); } th, td { padding: 0; }
+.data table { font-size: 14px; } .data :is(th, td) { padding: 8px 6px; border-bottom: 1px solid rgb(255 255 255 / .07); text-align: left; } .data :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 
 .form { display: grid; gap: 22px; }
 .minutes { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .minutes output { font-size: 28px; font-weight: 680; letter-spacing: -.03em; line-height: 1; }
@@ -530,9 +555,7 @@ dialog.closing { animation: sheet-out .2s ease-in forwards; } dialog.closing::ba
 .sheet-body { display: grid; gap: 18px; } .sheet-body > p { color: var(--ink-2); text-wrap: pretty; }
 .sheet .stackbtn { display: grid; gap: 10px; }
 .cheer { justify-items: center; text-align: center; } .cheer .gem { width: 112px; height: 112px; } .cheer .gem .i { width: 46px; height: 46px; } .cheer .lock { width: 150px; } .cheer h2 { font-size: 27px; } .cheer .btn { margin-top: 4px; }
-.wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; } .wk li { display: grid; justify-items: center; gap: 7px; font-size: 14px; color: var(--ink-3); }
-.wk i { display: grid; place-items: center; width: 100%; max-width: 40px; height: 48px; border-radius: 14px; border: 1px solid rgb(255 255 255 / .13); background: rgb(0 0 0 / .28); } .wk .i { width: 18px; height: 18px; }
-.wk .act i { background: linear-gradient(180deg, rgb(var(--go)), var(--go-lo)); color: var(--on); border-color: rgb(255 255 255 / .3); } .wk .shut i { background: linear-gradient(180deg, var(--ok-hi), rgb(var(--ok)) 45%); color: var(--on); border-color: rgb(255 255 255 / .4); } .wk .rest i { border-style: dashed; border-color: rgb(255 255 255 / .4); color: var(--ink-2); } .wk .now { color: var(--ink); font-weight: 620; }
+.wk { display: grid; grid-template-columns: repeat(7, 1fr); font-size: 15px; margin-inline: -6px; }
 
 .full[open] { position: fixed; inset: 0; width: 100%; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px calc(env(safe-area-inset-bottom, 0px) + 26px); overflow: auto; background: rgb(9 9 11 / .78); -webkit-backdrop-filter: blur(34px) saturate(170%); backdrop-filter: blur(34px) saturate(170%); animation: fade .35s; }
 .full.closing { animation: fade .2s reverse forwards; }
@@ -576,7 +599,8 @@ body.is-intro { --dock: 0px; } body.is-intro .shell { display: block; } body.is-
   .badges { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .sheet[open] { inset: 0; margin: auto; height: fit-content; padding: 28px 28px 26px; } @keyframes sheet-in { from { transform: translateY(20px) scale(.95); opacity: 0; } }
   .coach { max-width: 720px; margin-inline: auto; } .strip { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
-  .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 28px; } .p-chart, .p-badges { grid-column: 1 / -1; }
+  .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 28px; } .p-badges { grid-column: 1 / -1; } .to-log { display: none; }
+  .p-chart { --h: 288; display: flex; flex-direction: column; } .p-chart > .glass { flex: 1; display: grid; align-content: space-between; }
 }
 @media (min-width: 1024px) {
   :root, body.no-bar { --dock: 0px; } :root { --gutter: 36px; }
@@ -592,7 +616,8 @@ body.is-intro { --dock: 0px; } body.is-intro .shell { display: block; } body.is-
   h1 { font-size: 42px; } .lead { font-size: 18px; } .head { margin-bottom: 30px; }
   .home .duo { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; } .home .hero .lock { max-width: 290px; } .home .hero { top: 44px; }
   .coach { min-height: calc(100dvh - 84px); } .composer { bottom: 28px; }
-  .pgrid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; gap: 36px 32px; } .p-chart { grid-column: 1; } .p-form { grid-column: 2; grid-row: 1 / span 2; } .p-badges { grid-column: 1; grid-row: 2 / span 2; } .p-recent { grid-column: 2; grid-row: 3; }
+  .pgrid { grid-template-rows: auto auto 1fr; gap: 36px 32px; } .p-chart { --h: 0; grid-column: 1; align-self: start; } .p-cal { grid-column: 1; grid-row: 2 / span 2; } .p-form { grid-column: 2; grid-row: 1 / span 2; } .p-recent { grid-column: 2; grid-row: 3; }
+  .cal { font-size: 15px; } .badges { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
   .habit { min-height: 68px; } .mission { padding: 26px 26px 24px; } .pad { padding: 26px; }
   .p-form .block-head { min-height: 54px; }
   .toasts { inset-block-start: 22px; }
@@ -602,7 +627,9 @@ body.is-intro { --dock: 0px; } body.is-intro .shell { display: block; } body.is-
   :root, body.no-bar { --dock: 88px; } .dock { display: flex; align-items: center; max-width: 760px; } .dock > * { flex: 1; } .home .hero { position: static; } .home .hero .lock { max-width: 170px; }
 }
 @media (max-width: 430px) { .me-head .btn { width: 48px; height: 48px; padding: 0; } .me-head .btn span { display: none; } }
-@media (max-width: 350px) { .seg label, .seg button { padding-inline: 8px; } .p-chart .block-head { flex-wrap: wrap; } .p-chart .seg { flex: 1 1 100%; } .trio { gap: 8px; } .trio dt { font-size: 13px; } .hero { gap: 16px; } .streak-n { font-size: 36px; } .feels { grid-template-columns: repeat(2, 1fr); } h1 { font-size: 28px; } .badges { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1200px) { .pgrid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+@media (max-width: 374px) { .cal-box { margin-inline: -11px; } .trio { grid-template-columns: repeat(3, auto); justify-content: space-between; column-gap: 8px; } }
+@media (max-width: 350px) { .seg label, .seg button { padding-inline: 8px; } :is(.p-chart, .p-cal) .block-head { flex-wrap: wrap; } .p-chart .seg, .month { flex: 1 1 100%; justify-content: space-between; } .cal { font-size: 12.5px; } .trio { gap: 8px; } .trio dt { font-size: 13px; } .hero { gap: 16px; } .streak-n { font-size: 36px; } .feels { grid-template-columns: repeat(2, 1fr); } h1 { font-size: 28px; } .badges { grid-template-columns: repeat(2, 1fr); } }
 /* Teclado abierto en móvil: la barra se aparta para dejar sitio al chat */
 @media (max-width: 1023px) { body.typing-now .dock { display: none; } body.typing-now .composer { bottom: 10px; } }
 
@@ -611,7 +638,8 @@ body.is-intro { --dock: 0px; } body.is-intro .shell { display: block; } body.is-
    ===================================================================== */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; } }
 @media (prefers-reduced-transparency: reduce) { .glass, .tabbar, .focusbar, .ask, .toast, .sheet[open], .full[open] { background: #161619 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
-@media (prefers-contrast: more) { :root { --line: #71717A; --ink-2: #E4E4E7; --ink-3: #C9C9D1; } .chip, .goal, .feel, .btn, .well, .tick { border-color: rgb(255 255 255 / .55); } }
+@media (prefers-contrast: more) { :root { --line: #71717A; --ink-2: #E4E4E7; --ink-3: #C9C9D1; } .chip, .goal, .feel, .btn, .well, .tick, .mini { border-color: rgb(255 255 255 / .55); } }
+@media (forced-colors: active) { .mini { forced-color-adjust: none; } }
 </style>
 </head>
 <body>
@@ -630,6 +658,7 @@ body.is-intro { --dock: 0px; } body.is-intro .shell { display: block; } body.is-
 <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol>
 <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></symbol>
 <symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="m9 15 2 2 4-4" /></symbol>
+<symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol>
 <symbol id="i-chart-no-axes-column" viewBox="0 0 24 24"><path d="M5 21v-6" /><path d="M12 21V3" /><path d="M19 21V9" /></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
 <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
@@ -780,6 +809,7 @@ const SPORTS = [
 ];
 const EFFORT = ['Suave', 'Media', 'Alta'];
 const FEEL = [['battery', 'Sin pilas'], ['battery-low', 'Justo'], ['battery-medium', 'Bien'], ['battery-full', 'A tope']];
+const FELT = FEEL.map(([, name]) => name.toLowerCase());
 
 /* `now` recibe los totales calculados en facts() */
 const BADGES = [
@@ -1353,9 +1383,9 @@ function level() {
 
 /* Racha: días seguidos con al menos una acción. Un día de descanso por
    semana no la rompe, y el día de hoy no cuenta en contra. */
-function streak() {
+function streak(from = today()) {
   const active = k => info(k).xp > 0, rest = new Set();
-  let k = today(), n = 0, sinceRest = 7;
+  let k = from, n = 0, sinceRest = 7;
   if (!active(k)) k = addDays(k, -1);
   for (;;) {
     if (active(k)) { n++; sinceRest++; }
@@ -1363,8 +1393,31 @@ function streak() {
     else break;
     k = addDays(k, -1);
   }
-  return { n, rest };
+  return { n, rest, end: k };                    // end: el día en que se cortó
 }
+/* Los descansos de todas las rachas, no solo de la actual */
+function restDays(from) {
+  const all = new Set();
+  for (let k = today(); k >= from;) {
+    if (k !== today() && !info(k).xp) { k = addDays(k, -1); continue; }
+    const run = streak(k);
+    run.rest.forEach(d => all.add(d)); k = run.end;
+  }
+  return all;
+}
+
+/* Calendario: un mes es 'AAAA-MM' y sus semanas empiezan en lunes */
+const monthOf = key => key.slice(0, 7);
+const addMonths = (m, n) => { const [y, mo] = m.split('-').map(Number); return monthOf(keyOf(new Date(y, mo - 1 + n, 1, 12))); };
+const firstDay = () => [today(), S.since, ...allDays()].sort()[0];   // hoy entra siempre, aunque el reloj estuviera adelantado al empezar
+function monthWeeks(m) {
+  const lead = (dateOf(`${m}-01`).getDay() + 6) % 7, size = Number(addDays(`${addMonths(m, 1)}-01`, -1).slice(8));
+  const cells = [...Array(lead).fill(null), ...Array.from({ length: size }, (_, i) => `${m}-${pad(i + 1)}`)];
+  while (cells.length % 7) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+}
+/* Cuánto líquido lleva el candado de un día, de 0 a 1 */
+const fillOf = d => d.closed ? 1 : d.hit ? clamp(d.hit / d.of, .16, 1) : d.xp ? .16 : 0;
 
 /* Totales de los que dependen las insignias */
 function facts() {
@@ -1481,6 +1534,7 @@ function toast(text, { icon: ic = 'info', ok = false, undo } = {}) {
   box.append(el);
   const bye = () => { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), calm.matches ? 0 : 220); };
   $('button', el)?.addEventListener('click', () => { undo(); bye(); });
+  if (!undo) el.addEventListener('click', bye);                          // tapa un trozo de pantalla: al tocarlo se aparta
   setTimeout(bye, undo ? 6500 : 3400);
 }
 
@@ -2006,6 +2060,7 @@ function scrollChat() {
    ===================================================================== */
 const UI = {
   day: today(), chart: 'xp', allMoves: false,
+  month: null, turn: 0, cursor: '',              // calendario: mes a la vista (null es el actual), sentido del paso y día con el foco
   log: { type: 0, min: 30, effort: 1, feel: 2 },
   intro: { step: 0, name: '', goal: 'mix', picks: STARTERS.mix.slice(0, 3), own: [] },
 };
@@ -2102,7 +2157,7 @@ function viewProgress() {
   const tired = moves.filter(m => m.day >= addDays(today(), -2) && m.effort === 2 && m.feel === 0).length >= 2;
   const when = k => k === today() ? 'Hoy' : k === addDays(today(), -1) ? 'Ayer' : cap(dayText(k, { weekday: 'short', day: 'numeric', month: 'short' }));
   return html`<div class="view progress" data-key="progreso">
-    <div class="head"><h1 tabindex="-1">Tu progreso</h1><p class="lead">${insight()}</p></div>
+    <div class="head"><div class="head-row"><h1 tabindex="-1">Tu progreso</h1><button class="btn small to-log" type="button" data-do="go" data-to="progreso" data-at="registrar">${icon('plus')}Registrar</button></div><p class="lead">${insight()}</p></div>
     <div class="pgrid">
     <section class="block p-chart"><div class="block-head"><h2>Últimos 7 días</h2>
         <div class="seg well" style="--n:2;--at:${UI.chart === 'xp' ? 0 : 1}" role="group" aria-label="Qué muestra el gráfico"><button type="button" data-do="chart" data-v="xp" aria-pressed="${UI.chart === 'xp'}">XP</button><button type="button" data-do="chart" data-v="habits" aria-pressed="${UI.chart !== 'xp'}">Hábitos</button></div></div>
@@ -2110,7 +2165,8 @@ function viewProgress() {
       <dl class="trio"><div><dt>Días activos</dt><dd class="num">${sum(d => d.xp > 0)} de 7</dd></div><div><dt>Enfoque</dt><dd class="num">${hours(sum(d => d.focus) * 25, true)}</dd></div><div><dt>Movimiento</dt><dd class="num">${hours(sum(d => d.moves.reduce((n, m) => n + m.min, 0)), true)}</dd></div></dl>
       <div class="under"><details class="data"><summary>${icon('chevron-right')}Ver los datos en tabla</summary><table><thead><tr><th scope="col">Día</th><th scope="col">XP</th><th scope="col">Hábitos</th><th scope="col">Sesiones</th></tr></thead><tbody>${week.map(d => html`<tr><td>${cap(dayText(d.key, { weekday: 'long', day: 'numeric' }))}</td><td>${d.xp}</td><td>${d.of ? `${d.hit} de ${d.of}` : d.done.length}</td><td>${d.focus}</td></tr>`)}</tbody></table></details><span class="tag">${icon('lock')}Día cerrado</span></div></div>
     </section>
-      <section class="block p-form"><div class="block-head"><h2 id="log-title">Registrar actividad</h2></div>
+    ${calendar()}
+      <section class="block p-form" id="registrar"><div class="block-head"><h2 id="log-title" tabindex="-1">Registrar actividad</h2></div>
         <form class="form glass pad" data-do="log-save" aria-labelledby="log-title">
           <fieldset class="field"><legend class="label">Qué has hecho</legend><div class="chips">${SPORTS.map(([ic, name], i) => html`<label class="chip"><input class="sr" type="radio" name="type" value="${i}" data-on="log" ${type === i && 'checked'}>${icon(ic)}${name}</label>`)}</div></fieldset>
           <div class="field"><div class="minutes"><label class="label" for="mins">Cuánto tiempo</label><output for="mins" id="mins-out" class="num">${hours(min)}</output></div><input type="range" id="mins" name="min" min="5" max="120" step="5" value="${min}" data-type="log-min" aria-valuetext="${hours(min)}" style="--p:${(min - 5) / 115}"></div>
@@ -2118,7 +2174,7 @@ function viewProgress() {
           <fieldset class="field"><legend class="label">Cómo te has quedado</legend><div class="feels">${FEEL.map(([ic, name], i) => html`<label class="feel"><input class="sr" type="radio" name="feel" value="${i}" data-on="log" ${feel === i && 'checked'}>${icon(ic)}${name}</label>`)}</div></fieldset>
           <button class="btn go wide" type="submit">Guardar actividad</button></form></section>
       <section class="block p-recent"><div class="block-head"><h2>Actividad reciente</h2></div>
-        ${moves.length ? html`<ul class="rows glass">${shown.map(m => html`<li class="item" data-key="${m.id}">${icon(SPORTS[m.type][0])}<span class="grow"><b>${SPORTS[m.type][1]}, ${hours(m.min)}</b><span class="fine">${when(m.day)}. Intensidad ${EFFORT[m.effort].toLowerCase()}, ${['sin pilas', 'justo', 'bien', 'a tope'][m.feel]}.</span></span><button class="btn-icon" type="button" data-do="log-delete" data-id="${m.id}" aria-label="Borrar ${SPORTS[m.type][1]}, ${when(m.day)}">${icon('trash-2')}</button></li>`)}</ul>
+        ${moves.length ? html`<ul class="rows glass">${shown.map(m => html`<li class="item" data-key="${m.id}">${icon(SPORTS[m.type][0])}<span class="grow"><b>${SPORTS[m.type][1]}, ${hours(m.min)}</b><span class="fine">${when(m.day)}. Intensidad ${EFFORT[m.effort].toLowerCase()}, ${FELT[m.feel]}.</span></span><button class="btn-icon" type="button" data-do="log-delete" data-id="${m.id}" aria-label="Borrar ${SPORTS[m.type][1]}, ${when(m.day)}">${icon('trash-2')}</button></li>`)}</ul>
           ${moves.length > 4 && html`<button class="link" type="button" data-do="log-all">${UI.allMoves ? 'Ver menos' : `Ver las ${moves.length}`}</button>`}
           ${tired && html`<p class="fine note">Dos sesiones intensas y sin pilas. Descansar también es entrenar: hoy, algo suave o nada.</p>`}`
         : html`<div class="glass empty"><p>Cuenta todo lo que te mueva: un partido, bailar o ir andando a clase.</p></div>`}</section>
@@ -2127,12 +2183,37 @@ function viewProgress() {
     </div></div>`;
 }
 
+/* Calendario: cada día es un candado pequeño, lleno hasta donde se llegó */
+const monthName = m => cap(dayText(`${m}-01`, m.slice(0, 4) === today().slice(0, 4) ? { month: 'long' } : { month: 'short', year: 'numeric' }));
+const dayDid = d => d.hit ? `${d.hit} de ${plural(d.of, 'hábito', 'hábitos')}` : 'Día activo';
+const dayKind = (d, rest) => d.closed ? 'shut' : d.xp ? 'act' : rest.has(d.key) ? 'rest' : '';
+const dayFill = d => `--lv:${Math.round(fillOf(d) * 100)}%`;
+const mini = kind => html`<span class="mini" aria-hidden="true">${kind === 'rest' ? icon('moon') : kind && html`<i></i>`}</span>`;
+function calendar() {
+  const now = today(), m = UI.month || monthOf(now), from = firstDay(), rest = restDays(`${m}-01`), weeks = monthWeeks(m);
+  const open = weeks.flat().filter(k => k && k >= from && k <= now), days = open.map(k => info(k)), stop = open.includes(UI.cursor) ? UI.cursor : open.at(-1);
+  const says = (k, d) => `${cap(dayText(k, { weekday: 'long', day: 'numeric' }))}${k === now ? ', hoy' : ''}: ${d.xp ? `${dayDid(d).toLowerCase()}, ${d.xp} XP${d.closed ? ', día cerrado' : ''}` : rest.has(k) ? 'descanso' : 'sin registros'}`;
+  const cell = k => {
+    if (!k) return html`<td></td>`;
+    const n = Number(k.slice(8));
+    if (!open.includes(k)) return html`<td><span class="day off num">${mini()}<b>${n}</b></span></td>`;
+    const d = info(k), kind = dayKind(d, rest);
+    return html`<td><button class="day num ${kind} ${k === now ? 'now' : ''}" type="button" data-do="day" data-day="${k}" tabindex="${k === stop ? 0 : -1}" ${k === now && html`aria-current="date"`} aria-label="${says(k, d)}" style="${dayFill(d)};--n:${n}">${mini(kind)}<b>${n}</b></button></td>`;
+  };
+  return html`<section class="block p-cal" id="calendario"><div class="block-head"><h2 tabindex="-1">Calendario</h2>
+      <div class="month well" role="group" aria-label="Mes"><button class="btn-icon" type="button" data-do="month" data-v="-1" aria-label="Mes anterior" aria-disabled="${m <= monthOf(from)}">${icon('chevron-left')}</button><b id="cal-name" aria-live="polite">${monthName(m)}</b><button class="btn-icon" type="button" data-do="month" data-v="1" aria-label="Mes siguiente" aria-disabled="${m >= monthOf(now)}">${icon('chevron-right')}</button></div></div>
+    <div class="glass pad"><div class="cal-box"><table class="cal" role="grid" aria-labelledby="cal-name" data-key="${m}" style="--turn:${UI.turn}"><thead><tr>${Array.from({ length: 7 }, (_, i) => html`<th scope="col"><span aria-hidden="true">${dayText(`2024-01-0${i + 1}`, { weekday: 'narrow' })}</span><span class="sr">${dayText(`2024-01-0${i + 1}`, { weekday: 'long' })}</span></th>`)}</tr></thead>
+      <tbody>${weeks.map(w => html`<tr>${w.map(cell)}</tr>`)}</tbody></table><div class="tip" aria-hidden="true"></div></div>
+      <dl class="trio"><div><dt>Días activos</dt><dd class="num">${days.filter(d => d.xp).length}</dd></div><div><dt>Días cerrados</dt><dd class="num">${days.filter(d => d.closed).length}</dd></div><div><dt>XP del mes</dt><dd class="num">${days.reduce((n, d) => n + d.xp, 0)}</dd></div></dl></div>
+  </section>`;
+}
+
 /* Gráfico nativo en SVG: tubos de cristal que se llenan cada día */
 function drawChart() {
   const host = $('#chart');
   if (!host) return;
   const byXP = UI.chart === 'xp', days = lastDays(7).map(k => info(k)), val = d => byXP ? d.xp : d.done.length;
-  const W = Math.max(260, Math.round(host.clientWidth)), H = W > 560 ? 250 : 214, L = 34, B = H - 30, T = 26, col = (W - L) / 7, w = Math.min(24, col * .52);
+  const W = Math.max(260, Math.round(host.clientWidth)), H = Number(getComputedStyle(host).getPropertyValue('--h')) || (W > 560 ? 250 : 214), L = 34, B = H - 30, T = 26, col = (W - L) / 7, w = Math.min(24, col * .52);
   const top = Math.max(...days.map(val)), max = byXP ? Math.max(100, Math.ceil(top / 50) * 50) : Math.max(2, top, ...days.map(d => d.of)), y = v => B - (B - T) * v / max;
   const ticks = byXP ? [0, max / 2, max] : max % 2 ? [0, max] : [0, max / 2, max];
   morph(host, html`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${byXP ? 'XP' : 'Hábitos completados'} por día">
@@ -2173,7 +2254,7 @@ function bubble(m, i) {
     ${r.steps && html`<ol class="glass">${li}</ol>`}${r.tips && html`<ul class="glass">${li}</ul>`}${r.end && html`<p>${r.end}</p>`}
     ${r.help && helpLines(r.help)}
     ${r.acts?.length > 0 && html`<div class="btns">${r.acts.map(a => {
-      if (!a.startsWith('habit:')) return html`<button class="btn small" type="button" data-do="${a === 'mission' || a === 'log' ? 'go' : a}" data-to="${a === 'log' ? 'progreso' : 'hoy'}">${icon(ACTS[a][0])}${ACTS[a][1]}</button>`;
+      if (!a.startsWith('habit:')) return html`<button class="btn small" type="button" data-do="${a === 'mission' || a === 'log' ? 'go' : a}" data-to="${a === 'log' ? 'progreso' : 'hoy'}" data-at="${a === 'log' ? 'registrar' : ''}">${icon(ACTS[a][0])}${ACTS[a][1]}</button>`;
       const name = a.slice(6), has = S.habits.some(h => h.name === name);
       return html`<button class="btn small" type="button" data-do="coach-habit" data-name="${name}" ${has && 'disabled'}>${icon(has ? 'check' : 'plus')}${has ? 'Ya está en tus hábitos' : `Añadir «${name}»`}</button>`; })}</div>`}</div>`;
 }
@@ -2301,14 +2382,18 @@ function finishIntro() {
   go('hoy'); scrollTo(0, 0); Sky.pulse(1.2);
 }
 const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;   // con ratón: se puede enfocar sin abrir el teclado
-const go = to => { if (location.hash === `#${to}`) onRoute(); else { location.hash = to; Relay.keep(Relay.data); } };
+const go = (to, at = '') => { UI.jump = at; if (location.hash === `#${to}`) onRoute(); else { location.hash = to; Relay.keep(Relay.data); } };   // at: el apartado al que bajar
 
 /* =====================================================================
    12. ACCIONES: data-do="nombre" en el HTML llama a actions.nombre
    ===================================================================== */
 const actions = {
   close: el => closeDialog(el.closest('dialog')),
-  go: el => go(el.dataset.to),
+  go(el) {                                                              // desde un diálogo, primero se cierra: mientras está abierto nada más puede tener el foco
+    const { to, at } = el.dataset, dlg = el.closest('dialog');
+    if (!dlg) return go(to, at);
+    dlg.addEventListener('close', () => go(to, at)); closeDialog(dlg);
+  },
 
   /* Hoy */
   habit(el) {
@@ -2335,9 +2420,10 @@ const actions = {
   streak() {
     const st = streak(), days = lastDays(7);
     sheet(st.n ? `${plural(st.n, 'día', 'días')} de racha` : 'Tu racha empieza hoy', html`
-      <ol class="wk">${days.map(k => { const d = info(k), rest = st.rest.has(k), cls = d.closed ? 'shut' : d.xp ? 'act' : rest ? 'rest' : ''; return html`<li class="${cls} ${k === today() ? 'now' : ''}"><i>${cls && icon(d.closed ? 'lock' : d.xp ? 'droplet' : 'moon')}</i><span aria-hidden="true">${dayText(k, { weekday: 'narrow' })}</span><span class="sr">${dayText(k, { weekday: 'long' })}: ${d.closed ? 'día cerrado' : d.xp ? 'día activo' : rest ? 'descanso' : 'sin actividad'}</span></li>`; })}</ol>
+      <ol class="wk">${days.map((k, i) => { const d = info(k), kind = dayKind(d, st.rest); return html`<li class="day ${kind} ${k === today() ? 'now' : ''}" style="${dayFill(d)};--n:${i * 4}">${mini(kind)}<b aria-hidden="true">${dayText(k, { weekday: 'narrow' })}</b><span class="sr">${dayText(k, { weekday: 'long' })}: ${{ shut: 'día cerrado', act: 'día activo', rest: 'descanso' }[kind] || 'sin actividad'}</span></li>`; })}</ol>
       <p>Suma un día cada vez que haces algo: un hábito, una misión, una sesión de enfoque o una actividad.</p>
-      <p>Puedes descansar un día a la semana sin perderla.${S.best > st.n ? ` Tu mejor racha es de ${plural(S.best, 'día', 'días')}.` : ''}</p>`);
+      <p>Puedes descansar un día a la semana sin perderla.${S.best > st.n ? ` Tu mejor racha es de ${plural(S.best, 'día', 'días')}.` : ''}</p>
+      <button class="btn wide" type="button" data-do="go" data-to="progreso" data-at="calendario">${icon('calendar-days')}Ver el calendario</button>`);
   },
   levels() {
     const lv = level(), row = (ic, name, xp, note) => html`<li class="item">${icon(ic)}<span class="grow"><b>${name}</b>${note && html`<span class="fine">${note}</span>`}</span><span class="pts num">+${xp}</span></li>`;
@@ -2355,6 +2441,20 @@ const actions = {
 
   /* Progreso */
   chart(el) { UI.chart = el.dataset.v; render(); },
+  month: el => turnMonth(Number(el.dataset.v)),
+  day(el) {
+    const k = UI.cursor = el.dataset.day, d = info(k), now = k === today(), text = d.hit ? `${d.hit}/${d.of}` : '';
+    const row = (ic, name, note) => html`<li class="item">${icon(ic)}<span class="grow"><b>${name}</b>${note && html`<span class="fine">${note}</span>`}</span></li>`;
+    const names = d.done.map(id => (S.habits.find(h => h.id === id) || S.past[id])?.name).filter(Boolean);
+    const dlg = sheet(cap(dayText(k, { weekday: 'long', day: 'numeric', month: 'long', ...(k.slice(0, 4) !== today().slice(0, 4) && { year: 'numeric' }) })), html`${d.xp ? html`
+      <div class="day-sum"><div class="lock" aria-hidden="true"></div><div><p class="big num">${d.xp} XP</p><p class="lead">${d.closed ? `Día cerrado, ${dayDid(d)}` : dayDid(d)}</p></div></div>
+      <ul class="rows glass flat">${names.map(n => row('check', n))}${d.mission && row('flag', missionById(d.mission).title, 'Misión del día')}${d.focus > 0 && row('timer', plural(d.focus, 'sesión de enfoque', 'sesiones de enfoque'), hours(d.focus * 25))}${d.moves.map(m => row(SPORTS[m.type][0], `${SPORTS[m.type][1]}, ${hours(m.min)}`, `Intensidad ${EFFORT[m.effort].toLowerCase()}, ${FELT[m.feel]}`))}</ul>`
+      : html`<p>${now ? 'Hoy todavía no hay nada apuntado.' : restDays(k).has(k) ? 'Descansaste y tu racha siguió. Parar un día también es parte del plan.' : 'Este día no hay nada apuntado.'}</p>`}
+      ${now && !d.closed && html`<button class="btn go wide" type="button" data-do="go" data-to="hoy">Ir a Hoy</button>`}`);
+    if (!d.xp) return;
+    const v = vesselIn($('.lock', dlg)), size = 58; v.set({ level: 0, text, size, now: true });
+    setTimeout(() => { v.set({ level: fillOf(d), tone: d.closed ? 'ok' : 'go', closed: d.closed, text, size }); v.splash(7); }, calm.matches ? 0 : 260);
+  },
   log(el) { UI.log[el.name] = Number(el.value); render(); },
   'log-save'() {
     const n = info().moves.length;
@@ -2532,11 +2632,56 @@ function keyboard() {
 window.visualViewport?.addEventListener('resize', keyboard);
 document.addEventListener('focusout', () => setTimeout(keyboard, 60));
 
+/* Calendario: otro mes, sin pasar del actual ni de antes de empezar */
+function turnMonth(n) {
+  const now = monthOf(today()), to = addMonths(UI.month || now, n);
+  if (to > now || to < monthOf(firstDay())) return;
+  UI.month = to === now ? null : to; UI.turn = n; render();
+}
+/* ...con las flechas del teclado, que recorren los días */
+document.addEventListener('keydown', e => {
+  const from = e.target.dataset?.day, by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (!from || !by || e.altKey || e.ctrlKey || e.metaKey) return;         // Alt y flecha es ir atrás en el navegador
+  e.preventDefault();
+  const to = addDays(from, by), m = monthOf(to);
+  if (to > today() || to < firstDay()) return;
+  UI.turn = Math.sign(by); UI.cursor = to; UI.month = m === monthOf(today()) ? null : m; render(); $(`[data-day="${to}"]`).focus();
+});
+/* ...con el ratón encima, un resumen */
+function peek(e) {
+  const tip = $('.p-cal .tip'), keys = !document.documentElement.classList.contains('pointer'), day = (e.type === 'focusin' ? keys : e.pointerType === 'mouse') && e.target.closest?.('button.day');
+  if (!tip) return;
+  tip.classList.toggle('on', !!day);
+  if (!day) return;
+  const d = info(day.dataset.day), box = tip.parentNode.getBoundingClientRect(), r = day.getBoundingClientRect();
+  tip.innerHTML = html`<b class="num">${d.xp ? `${d.xp} XP` : day.classList.contains('rest') ? 'Descanso' : 'Sin registros'}</b>${d.xp > 0 && (d.closed ? 'Día cerrado' : dayDid(d))}`;
+  tip.style.transform = `translate(${clamp(r.left - box.left + (r.width - tip.offsetWidth) / 2, 0, box.width - tip.offsetWidth)}px, ${r.top - box.top - tip.offsetHeight - 6}px)`;
+}
+for (const type of ['pointerover', 'focusin']) document.addEventListener(type, peek);
+/* ...y deslizando el dedo */
+let swipe = null;
+document.addEventListener('touchstart', e => { const [t] = e.touches; swipe = e.touches.length === 1 && t.target.closest?.('.cal') ? [t.clientX, t.clientY] : null; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!swipe) return;
+  const [t] = e.changedTouches, x = t.clientX - swipe[0], y = t.clientY - swipe[1];
+  swipe = null; if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) turnMonth(x < 0 ? 1 : -1);
+}, { passive: true });
+
+/* Baja a un apartado. Se suma offsetTop porque la vista entra escalada y scrollIntoView se quedaría corto */
+function bring(el, smooth) {
+  let y = -parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  for (let e = el; e; e = e.offsetParent) y += e.offsetTop;
+  scrollTo({ top: y, behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
+}
 function onRoute() {
   const next = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'hoy', moved = next !== route;
+  if (moved) { UI.month = null; UI.turn = 0; }
   route = next; Relay.keep(Relay.data); render();
+  const at = UI.jump && $(`#${UI.jump}`); UI.jump = '';
+  if (at) { bring(at, !moved); $('h2', at).focus({ preventScroll: true }); }
   if (!moved) return;
   const bub = $('.bub'); bub.classList.remove('squish'); void bub.offsetWidth; bub.classList.add('squish');
+  if (at) return;
   if (route === 'coach' && Chat.log.length) scrollTo(0, document.documentElement.scrollHeight); else scrollTo(0, 0);
   $('h1')?.focus({ preventScroll: true });
 }
