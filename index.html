@@ -105,7 +105,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 a { color: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2.5px solid rgb(var(--go)); outline-offset: 3px; }
-h1:focus-visible, main:focus-visible { outline: none; }
+h1:focus-visible, main:focus-visible, .pointer :is(button, a, summary):focus-visible { outline: none; }   /* .pointer: lo último ha sido un toque, no el teclado */
 
 h1 { font-size: 31px; line-height: 1.12; font-weight: 680; letter-spacing: -.028em; text-wrap: balance; }
 h2 { font-size: 20px; line-height: 1.25; font-weight: 640; letter-spacing: -.017em; }
@@ -382,7 +382,7 @@ main { max-width: 620px; margin-inline: auto; }
 @media (hover: hover) { .habit:hover .tick { border-color: rgb(255 255 255 / .55); } }
 .tick { position: relative; width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1.6px solid rgb(255 255 255 / .30); background: rgb(0 0 0 / .25); box-shadow: inset 0 2px 4px rgb(0 0 0 / .4); overflow: hidden; transition: scale .5s var(--spring), border-color .3s; }
 .tick::before { content: ""; position: absolute; inset: -2px; border-radius: 40% 40% 0 0; background: linear-gradient(180deg, var(--ok-hi), rgb(var(--ok)) 45%); transform: translateY(104%); transition: transform .42s var(--ease), border-radius .42s; }
-.tick .i { position: absolute; inset: 3px; width: auto; height: auto; stroke-width: 3; color: var(--on); stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .18s; }
+.tick .i { position: absolute; left: 3px; top: 3px; width: calc(100% - 6px); height: calc(100% - 6px); stroke-width: 3; color: var(--on); stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .18s; }
 [aria-checked="true"] .tick { border-color: rgb(var(--ok)); }
 [aria-checked="true"] .tick::before { transform: none; border-radius: 0; }
 [aria-checked="true"] .tick .i { stroke-dashoffset: 0; transition: stroke-dashoffset .34s var(--ease) .16s; }
@@ -542,7 +542,7 @@ dialog.closing { animation: sheet-out .2s ease-in forwards; } dialog.closing::ba
 .rounds { display: flex; gap: 8px; } .rounds i { width: 22px; height: 8px; border-radius: 9px; background: rgb(255 255 255 / .14); } .rounds i.on { background: rgb(var(--ok)); }
 .controls { display: flex; align-items: center; justify-content: center; gap: 14px; } .controls .go .i { fill: currentColor; } .controls .btn.go { min-width: 168px; min-height: 58px; font-size: 18px; } .round { width: 54px; height: 54px; padding: 0; flex: none; }
 
-.toasts { position: fixed; inset: calc(env(safe-area-inset-top, 0px) + 12px) 12px auto; margin: 0 auto; width: auto; max-width: 440px; padding: 0; border: 0; background: none; color: inherit; overflow: visible; display: grid; gap: 8px; justify-items: center; z-index: 80; pointer-events: none; }
+.toasts { position: fixed; inset: calc(env(safe-area-inset-top, 0px) + 12px) 12px auto; margin: 0 auto; width: auto; height: auto; max-width: 440px; padding: 0; border: 0; background: none; color: inherit; overflow: visible; display: grid; gap: 8px; align-content: start; justify-items: center; z-index: 80; pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 9px 18px 9px 14px; border-radius: 27px; font-weight: 530; font-size: 15.500px; line-height: 1.35; border: 1px solid rgb(255 255 255 / .16); background: linear-gradient(180deg, rgb(255 255 255 / .10), rgb(255 255 255 / .03)), rgb(22 22 27 / .84); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 1px 1px rgb(255 255 255 / .28), 0 20px 40px -18px #000; animation: toast-in .55s var(--spring); }
 .toast.out { animation: toast-out .22s ease-in forwards; }
 @keyframes toast-in { from { transform: translateY(-34px) scale(.9); opacity: 0; } } @keyframes toast-out { to { transform: translateY(-16px) scale(.95); opacity: 0; } }
@@ -1203,6 +1203,9 @@ const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const uid = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const framed = (() => { try { return self !== top; } catch { return true; } })();   // dentro de un visor
+/* Safari, y cualquier navegador en iPhone y iPad, borra lo que guarda una web tras 7 días de uso sin entrar en ella.
+   La pantalla de inicio se libra, pero guarda sus datos aparte: allí la app se abre vacía */
+const forgetful = /Apple/.test(navigator.vendor) && !framed && /^http/.test(location.protocol) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && (navigator.maxTouchPoints ? 'ios' : 'mac');
 
 /* Fechas siempre en hora local, con clave AAAA-MM-DD */
 const pad = n => String(n).padStart(2, '0');
@@ -2212,7 +2215,9 @@ function viewProfile() {
       <section class="block"><div class="block-head"><h2>Tus datos</h2></div>
         <div class="glass rows"><button class="setting" type="button" data-do="export"><span><b>Exportar progreso</b><span class="fine">Una copia en JSON para guardar o cambiar de móvil</span></span>${icon('download')}</button>
           <button class="setting" type="button" data-do="import"><span><b>Importar una copia</b><span class="fine">Sustituye lo que hay en este dispositivo</span></span>${icon('upload')}</button>
-          <button class="setting" type="button" data-do="reset"><span><b>Reiniciar datos</b><span class="fine">Borra todo y vuelve a empezar</span></span>${icon('trash-2')}</button></div></section>
+          <button class="setting" type="button" data-do="reset"><span><b>Reiniciar datos</b><span class="fine">Borra todo y vuelve a empezar</span></span>${icon('trash-2')}</button></div>
+        ${forgetful === 'ios' && html`<p class="fine note">En iPhone y iPad, el navegador puede borrar lo guardado si pasas una semana sin entrar. Para evitarlo, abre el menú Compartir y elige «Añadir a pantalla de inicio». Allí empieza vacía: exporta antes una copia e impórtala al abrirla.</p>`}
+        ${forgetful === 'mac' && html`<p class="fine note">Safari puede borrar lo guardado si pasas una semana sin entrar. Exporta una copia de vez en cuando.</p>`}</section>
     </div></div>
     <footer class="foot"><button class="btn small" type="button" data-do="help">${icon('life-buoy')}Teléfonos de ayuda</button><p class="fine">Todo se guarda solo en este dispositivo. Sin cuenta, sin anuncios y sin pagos.</p></footer></div>`;
 }
@@ -2557,6 +2562,9 @@ function dragTabs(bar) {
   bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
   bar.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
 }
+
+/* El aro de foco es para el teclado. Safari lo enseña también al abrir un diálogo con el dedo */
+for (const [type, on] of [['pointerdown', true], ['keydown', false]]) addEventListener(type, () => document.documentElement.classList.toggle('pointer', on), true);
 
 /* Otra pestaña con la app abierta: se mantienen iguales */
 addEventListener('storage', e => { if (e.key === APP.key) { Relay.keep(null); S = load(); render(); } });

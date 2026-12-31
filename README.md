@@ -6,15 +6,13 @@ El candado del inicio es un recipiente de cristal. Se llena con cada hábito que
 
 ## Abrirla
 
-**En el ordenador.** Descarga [`index.html`](index.html) y ábrelo con doble clic.
+**En la web:** https://albertoalvarez100412-web.github.io/Locked/ (la L de `Locked` va en mayúscula).
 
-**Como página web.** En este repositorio, entra en Settings, después en Pages, y elige:
+**Como app en el móvil.** Abre esa dirección y elige «Añadir a pantalla de inicio», en el menú Compartir de iPhone y iPad o en el menú del navegador en Android. En iPhone y iPad conviene hacerlo desde el primer día: el navegador puede borrar lo que guarda una web si pasas una semana sin entrar, y la app de la pantalla de inicio guarda sus datos aparte. Si ya tenías progreso, expórtalo antes en Perfil e impórtalo allí.
 
-1. Source: `Deploy from a branch`
-2. Branch: la rama donde está este archivo, con la carpeta `/ (root)`
-3. Save
+**Sin conexión, en el ordenador.** Descarga [`index.html`](index.html) y ábrelo con doble clic.
 
-En un par de minutos estará publicada en `https://albertoalvarez100412-web.github.io/Locked/`. Desde el móvil, con «Añadir a pantalla de inicio» se abre como una app más.
+La web se sirve desde la rama `gh-pages`. Para actualizarla, sube ahí el `index.html` nuevo y espera alrededor de un minuto.
 
 ## Qué incluye
 
