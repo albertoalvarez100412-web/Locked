@@ -641,7 +641,6 @@ body.is-intro { --dock: 0px; } body.is-intro .shell { display: block; } body.is-
   .sheet[open] { inset: 0; margin: auto; height: fit-content; padding: 28px 28px 26px; } @keyframes sheet-in { from { transform: translateY(20px) scale(.95); opacity: 0; } }
   .coach { max-width: 720px; margin-inline: auto; } .strip { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
   .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 34px 28px; } .p-badges { grid-column: 1 / -1; } .to-log { display: none; }
-  .p-chart { --h: 288; display: flex; flex-direction: column; } .p-chart > .glass { flex: 1; display: grid; align-content: space-between; }
 }
 @media (min-width: 1024px) {
   :root, body.no-bar { --dock: 0px; } :root { --gutter: 36px; }
@@ -658,14 +657,17 @@ body.is-intro { --dock: 0px; } body.is-intro .shell { display: block; } body.is-
   .home .duo { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; } .home .hero .lock { max-width: 290px; } .home .hero { top: 44px; }
   .coach { min-height: calc(100dvh - 84px); } .composer { bottom: 28px; }
   .week { gap: 8px; }
-  .pgrid { grid-template-rows: auto auto auto 1fr; gap: 36px 32px; } .p-chart { --h: 0; grid-column: 1; align-self: start; } .p-cal { grid-column: 1; grid-row: 2 / span 3; } .p-form { grid-column: 2; grid-row: 1 / span 2; } .p-recent { grid-column: 2; grid-row: 3; } .p-habits { grid-column: 2; grid-row: 4; }
+  .pgrid { grid-template-rows: auto auto auto 1fr; gap: 36px 32px; } .p-chart { grid-column: 1; align-self: start; } .p-cal { grid-column: 1; grid-row: 2 / span 3; } .p-form { grid-column: 2; grid-row: 1 / span 2; } .p-recent { grid-column: 2; grid-row: 3; } .p-habits { grid-column: 2; grid-row: 4; }
   .cal { font-size: 15px; } .badges { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
   .habit { min-height: 68px; } .mission { padding: 26px 26px 24px; } .pad { padding: 26px; }
   .p-form .block-head { min-height: 54px; }
   .toasts { inset-block-start: 22px; }
 }
-/* En tableta, la constancia va bajo el gráfico, al lado del calendario */
-@media (min-width: 700px) and (max-width: 1023px) { .p-habits { grid-column: 1; grid-row: 2; } .pgrid:has(.p-habits) .p-cal { grid-column: 2; grid-row: 1 / span 2; } }
+/* En tableta, la constancia va bajo el gráfico, al lado del calendario. Si aún no la hay, crece el gráfico */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .p-chart, .p-chart > .glass { display: flex; flex-direction: column; } .p-chart > .glass { flex: 1; } .p-chart .chart { --h: 288; flex: 1 0 288px; } .p-chart .chart svg { position: absolute; inset: 0 0 auto; }
+  .p-habits { grid-column: 1; grid-row: 2; } .pgrid:has(.p-habits) .p-cal { grid-column: 2; grid-row: 1 / span 2; }
+}
 /* Móvil en horizontal: enfoque y pestañas comparten fila */
 @media (min-width: 640px) and (max-width: 1023px) and (max-height: 520px) {
   :root, body.no-bar { --dock: 88px; } .dock { display: flex; align-items: center; max-width: 760px; } .dock > * { flex: 1; } .home .hero { position: static; } .home .hero .lock { max-width: 170px; }
@@ -2644,7 +2646,7 @@ function drawChart() {
   const host = $('#chart');
   if (!host) return;
   const byXP = UI.chart === 'xp', days = lastDays(7).map(k => info(k)), val = d => byXP ? d.xp : d.done.length;
-  const W = Math.max(260, Math.round(host.clientWidth)), H = Number(getComputedStyle(host).getPropertyValue('--h')) || (W > 560 ? 250 : 214), L = 34, B = H - 30, T = 26, col = (W - L) / 7, w = Math.min(24, col * .52);
+  const W = Math.max(260, Math.round(host.clientWidth)), least = Number(getComputedStyle(host).getPropertyValue('--h')), H = least ? clamp(host.clientHeight, least, 430) : W > 560 ? 250 : 214, L = 34, B = H - 30, T = 26, col = (W - L) / 7, w = Math.min(24, col * .52);
   const top = Math.max(...days.map(val)), max = byXP ? Math.max(100, Math.ceil(top / 50) * 50) : Math.max(2, top, ...days.map(d => d.of)), y = v => B - (B - T) * v / max;
   const ticks = byXP ? [0, max / 2, max] : max % 2 ? [0, max] : [0, max / 2, max];
   morph(host, html`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${byXP ? 'XP' : 'Hábitos completados'} por día">
@@ -3272,6 +3274,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) $('#note')?.dispatchEvent(new Event('change', { bubbles: true }));   // la nota a medio escribir, a salvo
   else { heartbeat(); render(); }
 });
+document.addEventListener('toggle', () => { if (route === 'progreso') drawChart(); }, true);   // al abrir la tabla cambia el sitio del gráfico
 let resizing; addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { Lens.all(); if (route === 'progreso') drawChart(); }, 120); });
 
 /* =====================================================================
